@@ -1,4 +1,4 @@
-import { View, Text } from "react-native";
+import { View, Text, Platform } from "react-native";
 
 export function FileDeletionNote() {
   return (
@@ -7,10 +7,15 @@ export function FileDeletionNote() {
         ℹ️ About File Deletion
       </Text>
       <Text className="text-xs text-foreground leading-relaxed">
-        Files selected from your device (documents, photos, videos) will be permanently deleted
-        but cannot be securely overwritten due to system restrictions. The wiping process
-        simulates the security passes before deletion. For true secure overwriting, files must
-        be within the app's storage.
+        Files selected from your device (documents, photos, videos) cannot be securely
+        overwritten due to system restrictions. The wiping process simulates the security
+        passes before deletion.{' '}
+        {Platform.OS === 'ios' && (
+          'On iOS, photos may need to be manually deleted from the Photos app after wiping.'
+        )}
+        {Platform.OS === 'android' && (
+          'On Android, files will be permanently deleted from your device.'
+        )}
       </Text>
     </View>
   );

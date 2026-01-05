@@ -230,7 +230,7 @@ export async function wipeFiles(
     const info = await FileSystem.getInfoAsync(uri);
     const fileSize = info.exists && !info.isDirectory ? info.size || 0 : 0;
     
-     // For media library files, use MediaLibrary.deleteAssetsAsync
+    // For media library files, use MediaLibrary.deleteAssetsAsync
     let result: boolean;
     if (file.source === 'media-library' && file.assetId) {
       try {

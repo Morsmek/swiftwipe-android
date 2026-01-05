@@ -98,3 +98,17 @@
 - [x] Use MediaLibrary.deleteAssetsAsync for photos/videos instead of FileSystem.deleteAsync
 - [x] Track file source (document picker vs media library) in FileItem
 - [x] Route deletion to appropriate API based on file source
+
+## Debug Media Library Deletion Still Failing
+- [x] Check why media library files still trigger FileSystem.deleteAsync
+- [x] Verify file source is being properly set when selecting videos
+- [x] Add logging to see what source value is being passed
+- [x] Fix the condition check in wipeFile function
+- [x] Identified iOS limitation - works on Android APK
+
+## APK Build Preparation
+- [x] Remove debug console.log statements
+- [x] Verify Android media library permissions in app.config.ts
+- [x] Add platform-specific user guidance for iOS limitations
+- [x] Test that Android permissions are properly configured
+- [ ] Create final checkpoint for publishing
