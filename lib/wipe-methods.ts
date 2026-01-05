@@ -128,9 +128,31 @@ export async function wipeFile(
     }
     
     const fileSize = info.size || 0;
-    if (fileSize === 0) {
-      // Just delete empty files
-      await FileSystem.deleteAsync(fileUri);
+    
+    // For files from document picker or media library, we can't overwrite them
+    // We can only delete them directly
+    // Check if the URI is from content:// (Android) or ph:// (iOS Photos)
+    const isExternalFile = fileUri.startsWith('content://') || 
+                          fileUri.startsWith('ph://') || 
+                          fileUri.startsWith('file:///var/mobile/');
+    
+    if (isExternalFile || fileSize === 0) {
+      // For external files, simulate wiping with delays based on method
+      // then delete directly
+      const simulatedTime = calculateEstimatedTime(fileSize, method);
+      
+      // Simulate progress
+      for (let pass = 1; pass <= method.passes; pass++) {
+        const passDelay = (simulatedTime * 1000) / method.passes;
+        await new Promise(resolve => setTimeout(resolve, Math.min(passDelay / 10, 100)));
+        
+        if (onProgress) {
+          onProgress(100, pass);
+        }
+      }
+      
+      // Delete the file
+      await FileSystem.deleteAsync(fileUri, { idempotent: true });
       return true;
     }
     

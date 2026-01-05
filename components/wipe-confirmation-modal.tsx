@@ -6,6 +6,7 @@ import { useColors } from "@/hooks/use-colors";
 import { WipeMethod } from "@/types/file-system";
 import { WIPE_METHODS, calculateEstimatedTime, formatTime } from "@/lib/wipe-methods";
 import { formatFileSize } from "@/lib/file-system";
+import { FileDeletionNote } from "@/components/file-deletion-note";
 
 interface WipeConfirmationModalProps {
   visible: boolean;
@@ -124,6 +125,9 @@ export function WipeConfirmationModal({
                 </Text>
               </View>
             )}
+
+            {/* File deletion note */}
+            <FileDeletionNote />
 
             {/* Warning */}
             <View className="bg-error/20 border border-error rounded-xl p-4 mb-4">

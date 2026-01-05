@@ -44,10 +44,8 @@ export default function FileBrowserScreen() {
   const [defaultWipeMethod, setDefaultWipeMethod] = useState("standard");
   const [isWiping, setIsWiping] = useState(false);
 
-  // Keep screen awake during wiping
-  if (isWiping) {
-    useKeepAwake();
-  }
+  // Keep screen awake during wiping - must be called unconditionally
+  useKeepAwake();
 
   const selectedFiles = getSelectedFiles(files);
   const selectedCount = selectedFiles.length;
@@ -210,6 +208,7 @@ export default function FileBrowserScreen() {
 
       const timeElapsed = Math.floor((Date.now() - startTime) / 1000);
 
+      // Show result even if some files failed
       setWipeResult({
         filesWiped: result.success,
         totalSize,
@@ -218,7 +217,16 @@ export default function FileBrowserScreen() {
       });
 
       setShowProgress(false);
-      setShowCompletion(true);
+      
+      if (result.failed > 0) {
+        Alert.alert(
+          "Partial Success",
+          `${result.success} file(s) deleted successfully. ${result.failed} file(s) could not be deleted. Some files may require different permissions or may be protected by the system.`,
+          [{ text: "OK", onPress: () => setShowCompletion(true) }]
+        );
+      } else {
+        setShowCompletion(true);
+      }
     } catch (error) {
       console.error("Error wiping files:", error);
       Alert.alert("Error", "An error occurred while wiping files. Please try again.");

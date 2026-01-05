@@ -85,3 +85,11 @@
 - [x] Update UI with "Select Files" and "Select Photos" buttons
 - [x] Handle permission denials gracefully
 - [x] Test file deletion with real device files
+
+## Bug Fixes (User Reported)
+- [x] Fix conditional useKeepAwake hook causing render error
+- [x] Move useKeepAwake to always be called unconditionally
+- [x] Fix file deletion for document picker files
+- [x] Handle different file deletion methods for media library files
+- [x] Add informational note about external file deletion limitations
+- [x] Improve error handling for failed deletions
