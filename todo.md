@@ -137,3 +137,9 @@
 - [x] Check permission status on app startup
 - [x] Show permission screen only when permissions are denied
 - [x] Add "Grant Storage Access" button that requests all permissions at once
+
+## Permission Button Not Working (User Reported)
+- [x] Fix TouchableOpacity not responding on Android
+- [x] Use Pressable instead of TouchableOpacity
+- [x] Add proper style prop instead of className for button
+- [x] Add error alerts to show permission request failures

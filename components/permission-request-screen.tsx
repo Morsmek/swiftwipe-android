@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { View, Text, TouchableOpacity, Platform, Image } from "react-native";
+import { View, Text, Pressable, Platform, Alert, StyleSheet } from "react-native";
 import { useColors } from "@/hooks/use-colors";
 import { requestMediaPermissions } from "@/lib/file-picker";
 import * as Haptics from "expo-haptics";
@@ -24,9 +24,23 @@ export function PermissionRequestScreen({ onPermissionsGranted }: PermissionRequ
       const granted = await requestMediaPermissions();
       
       if (granted) {
+        if (Platform.OS !== "web") {
+          Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium);
+        }
         onPermissionsGranted();
       } else {
         // User denied permissions
+        Alert.alert(
+          "Permission Denied",
+          "Storage access is required for SwiftWipe to function. Please grant permissions in your device settings.",
+          [
+            { text: "OK" },
+            {
+              text: "Try Again",
+              onPress: () => handleRequestPermissions()
+            }
+          ]
+        );
         setIsRequesting(false);
       }
     } catch (error) {
@@ -87,17 +101,20 @@ export function PermissionRequestScreen({ onPermissionsGranted }: PermissionRequ
       </View>
 
       {/* Grant permission button */}
-      <TouchableOpacity
+      <Pressable
         onPress={handleRequestPermissions}
         disabled={isRequesting}
-        activeOpacity={0.8}
-        className="w-full py-4 rounded-xl items-center bg-primary"
-        style={{ opacity: isRequesting ? 0.6 : 1 }}
+        style={({ pressed }) => [
+          styles.button,
+          {
+            opacity: isRequesting ? 0.6 : pressed ? 0.8 : 1,
+          },
+        ]}
       >
-        <Text className="text-base font-semibold text-background">
+        <Text style={styles.buttonText}>
           {isRequesting ? "Requesting..." : "Grant Storage Access"}
         </Text>
-      </TouchableOpacity>
+      </Pressable>
 
       {/* Skip note */}
       <Text className="text-xs text-muted text-center mt-4">
@@ -106,3 +123,18 @@ export function PermissionRequestScreen({ onPermissionsGranted }: PermissionRequ
     </View>
   );
 }
+
+const styles = StyleSheet.create({
+  button: {
+    width: '100%',
+    paddingVertical: 16,
+    borderRadius: 12,
+    alignItems: 'center',
+    backgroundColor: '#FF8C42',
+  },
+  buttonText: {
+    fontSize: 16,
+    fontWeight: '600',
+    color: '#FFFFFF',
+  },
+});
