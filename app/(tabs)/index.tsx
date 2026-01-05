@@ -88,20 +88,7 @@ export default function FileBrowserScreen() {
     } catch (error: any) {
       Alert.alert(
         "Error",
-        error.message || "Failed to pick documents. Please try again.",
-        [
-          { text: "OK" },
-          error.message?.includes('permission') && {
-            text: "Open Settings",
-            onPress: () => {
-              // Guide user to open app settings
-              Alert.alert(
-                "Enable Permissions",
-                "Please go to Settings > Apps > SwiftWipe > Permissions and enable Storage access."
-              );
-            },
-          },
-        ].filter(Boolean) as any
+        error.message || "Failed to pick documents. Please try again."
       );
     }
   };

@@ -118,4 +118,9 @@
 - [x] Add runtime permission request for media library access
 - [x] Show permission denied error messages
 - [x] Guide users to app settings if permissions are denied
-- [ ] Test permission flow on Android APK
+- [x] Test permission flow on Android APK
+
+## Document Picker Not Working (Critical Bug)
+- [x] Remove incorrect permission check from pickDocuments function
+- [x] Document picker should open directly without requesting permissions
+- [x] Only media library functions need permission requests

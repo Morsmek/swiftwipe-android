@@ -8,15 +8,7 @@ import { getFileType } from "./file-system";
  */
 export async function pickDocuments(): Promise<FileItem[]> {
   try {
-    // Request media library permissions (needed for file access on Android)
-    const hasPermission = await checkMediaPermissions();
-    if (!hasPermission) {
-      const granted = await requestMediaPermissions();
-      if (!granted) {
-        throw new Error('Storage permission is required to select files. Please enable it in your device settings.');
-      }
-    }
-    
+    // Document picker doesn't need permissions - it uses system UI
     const result = await DocumentPicker.getDocumentAsync({
       type: "*/*",
       multiple: true,
