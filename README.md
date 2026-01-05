@@ -12,12 +12,12 @@ SwiftWipe is a mobile application that allows users to securely and permanently 
 
 ## Features
 
-### File Browser
-- Simple, intuitive file/folder navigation
-- Multi-select capability with checkboxes
-- Display file size and last modified date
-- Filter options (All, Images, Documents, Videos, Audio)
-- Pull-to-refresh functionality
+### File Selection
+- **Document Picker**: Select any file from your device storage
+- **Photo Library Access**: Select photos from your gallery
+- **Video Library Access**: Select videos from your gallery
+- **Multi-select capability**: Choose multiple files at once
+- **Filter options**: View by All, Images, Documents, Videos, Audio
 
 ### Three Security Levels
 
@@ -42,6 +42,7 @@ SwiftWipe is a mobile application that allows users to securely and permanently 
 - Prevents screen sleep during wiping
 - Prevents back navigation during wipe
 - Error handling for file access issues
+- Permission request dialogs for media access
 
 ### Settings
 - Default wipe method selection
@@ -50,13 +51,33 @@ SwiftWipe is a mobile application that allows users to securely and permanently 
 - Verification option toggle
 - Dark/light theme toggle
 
+## How to Use
+
+1. **Select Files**: Tap "Select Files" to choose documents from anywhere on your device
+2. **Select Photos/Videos**: Tap "Select Photos" or "Select Videos" to access your media library
+3. **Review Selection**: Selected files appear in the list with checkboxes
+4. **Choose Security Level**: When you tap "Wipe Selected Files", choose your preferred wiping method
+5. **Confirm**: Review the warning and tap "Wipe Now" to begin
+6. **Wait**: Keep the app open while files are being securely deleted
+7. **Complete**: View the summary of wiped files
+
+## Permissions
+
+The app requires the following permissions:
+
+- **Storage Access** (iOS: Document Picker): To select files for deletion
+- **Photo Library Access**: To select photos and videos for deletion
+- **Media Library Access** (Android): To access and delete media files
+
+**Note**: Permissions are only requested when you try to use the respective features. You can deny permissions if you only want to use certain features.
+
 ## Technology Stack
 
 - **Framework**: React Native with Expo SDK 54
 - **Language**: TypeScript
 - **Styling**: NativeWind (Tailwind CSS for React Native)
 - **Storage**: AsyncStorage for settings persistence
-- **File System**: Expo FileSystem for file operations
+- **File System**: Expo FileSystem, Document Picker, and Media Library
 
 ## Getting Started
 
@@ -86,12 +107,14 @@ pnpm android
 2. Run `pnpm qr` to generate a QR code
 3. Scan the QR code with your device camera (iOS) or Expo Go app (Android)
 
+**Important**: To test file deletion, you need to run the app on a physical device, as file system access is limited in simulators/emulators.
+
 ## Project Structure
 
 ```
 app/
   (tabs)/
-    index.tsx        ← File browser screen
+    index.tsx        ← File browser screen with picker integration
     settings.tsx     ← Settings screen
 components/
   wipe-confirmation-modal.tsx  ← Wipe confirmation UI
@@ -99,6 +122,7 @@ components/
   wipe-completion-modal.tsx    ← Completion screen UI
 lib/
   file-system.ts     ← File system utilities
+  file-picker.ts     ← Document and media picker utilities
   wipe-methods.ts    ← Wipe algorithms implementation
 types/
   file-system.ts     ← TypeScript type definitions
@@ -130,17 +154,31 @@ For each file:
 
 ### Important Limitations
 
-This is a **prototype implementation** for demonstration purposes. In a production app:
+This is a **demonstration implementation** for educational purposes. In a production app:
 
 - File overwriting would need more sophisticated low-level access
 - Verification would read back file contents to confirm overwrite
 - Flash storage (SSD/eMMC) wear leveling may prevent true overwriting
 - Some file systems may cache data or use copy-on-write
+- iOS sandboxing limits direct file system access
 
 For maximum security on modern devices with flash storage, consider:
 - Full device encryption (already enabled on most modern devices)
 - Secure erase commands at the hardware level
 - Physical destruction for highly sensitive data
+
+### Platform-Specific Behavior
+
+**iOS**:
+- Uses document picker for file selection
+- Requires explicit permission for photo library access
+- Files are copied to app's cache before wiping
+- Original files in Photos app are deleted after wiping
+
+**Android**:
+- Uses document picker and media library APIs
+- Scoped storage restrictions apply on Android 10+
+- May require additional permissions for external storage
 
 ## Development Notes
 
@@ -148,6 +186,13 @@ For maximum security on modern devices with flash storage, consider:
 - No external APIs or network requests are made
 - Settings are stored locally using AsyncStorage
 - The app works completely offline
+- Document picker and media library require native modules
+
+## Known Issues
+
+- Web version has limited file system access
+- Simulators/emulators may not support full file access
+- Some Android devices may require additional storage permissions
 
 ## License
 
@@ -155,4 +200,4 @@ Created by Stagic
 
 ## Version
 
-1.0.0
+1.1.0 - Added document picker and media library support

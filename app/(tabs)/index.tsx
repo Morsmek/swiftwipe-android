@@ -7,8 +7,8 @@ import {
   FlatList,
   RefreshControl,
   Platform,
+  Alert,
 } from "react-native";
-import * as FileSystem from "expo-file-system/legacy";
 import * as Haptics from "expo-haptics";
 import { useKeepAwake } from "expo-keep-awake";
 import AsyncStorage from "@react-native-async-storage/async-storage";
@@ -19,23 +19,21 @@ import { WipeProgressModal } from "@/components/wipe-progress-modal";
 import { WipeCompletionModal } from "@/components/wipe-completion-modal";
 import { useColors } from "@/hooks/use-colors";
 import {
-  getDirectoryContents,
   filterFiles,
   calculateTotalSize,
   getSelectedFiles,
   formatFileSize,
   formatDate,
 } from "@/lib/file-system";
+import { pickDocuments, pickMediaFiles, checkMediaPermissions } from "@/lib/file-picker";
 import { wipeFiles } from "@/lib/wipe-methods";
 import { FileItem, FilterType, WipeProgress, WipeResult, WipeMethod } from "@/types/file-system";
 
 export default function FileBrowserScreen() {
   const colors = useColors();
-  const [currentPath, setCurrentPath] = useState(FileSystem.documentDirectory || "");
   const [files, setFiles] = useState<FileItem[]>([]);
   const [filter, setFilter] = useState<FilterType>("all");
   const [refreshing, setRefreshing] = useState(false);
-  const [loading, setLoading] = useState(true);
   
   // Modal states
   const [showConfirmation, setShowConfirmation] = useState(false);
@@ -57,16 +55,8 @@ export default function FileBrowserScreen() {
   const filteredFiles = filterFiles(files, filter);
 
   useEffect(() => {
-    loadFiles();
     loadSettings();
-  }, [currentPath]);
-
-  const loadFiles = async () => {
-    setLoading(true);
-    const contents = await getDirectoryContents(currentPath);
-    setFiles(contents);
-    setLoading(false);
-  };
+  }, []);
 
   const loadSettings = async () => {
     try {
@@ -82,8 +72,94 @@ export default function FileBrowserScreen() {
 
   const onRefresh = async () => {
     setRefreshing(true);
-    await loadFiles();
+    // Clear selection on refresh
+    setFiles([]);
     setRefreshing(false);
+  };
+
+  const handlePickDocuments = async () => {
+    if (Platform.OS !== "web") {
+      Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
+    }
+    
+    try {
+      const pickedFiles = await pickDocuments();
+      if (pickedFiles.length > 0) {
+        setFiles((prev) => [...prev, ...pickedFiles]);
+      }
+    } catch (error) {
+      Alert.alert("Error", "Failed to pick documents. Please try again.");
+    }
+  };
+
+  const handlePickPhotos = async () => {
+    if (Platform.OS !== "web") {
+      Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
+    }
+    
+    try {
+      const hasPermission = await checkMediaPermissions();
+      if (!hasPermission) {
+        Alert.alert(
+          "Permission Required",
+          "SwiftWipe needs access to your photos to select them for deletion.",
+          [
+            { text: "Cancel", style: "cancel" },
+            {
+              text: "Grant Access",
+              onPress: async () => {
+                const mediaFiles = await pickMediaFiles("photo");
+                if (mediaFiles.length > 0) {
+                  setFiles((prev) => [...prev, ...mediaFiles]);
+                }
+              },
+            },
+          ]
+        );
+      } else {
+        const mediaFiles = await pickMediaFiles("photo");
+        if (mediaFiles.length > 0) {
+          setFiles((prev) => [...prev, ...mediaFiles]);
+        }
+      }
+    } catch (error: any) {
+      Alert.alert("Error", error.message || "Failed to access photos. Please try again.");
+    }
+  };
+
+  const handlePickVideos = async () => {
+    if (Platform.OS !== "web") {
+      Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
+    }
+    
+    try {
+      const hasPermission = await checkMediaPermissions();
+      if (!hasPermission) {
+        Alert.alert(
+          "Permission Required",
+          "SwiftWipe needs access to your videos to select them for deletion.",
+          [
+            { text: "Cancel", style: "cancel" },
+            {
+              text: "Grant Access",
+              onPress: async () => {
+                const mediaFiles = await pickMediaFiles("video");
+                if (mediaFiles.length > 0) {
+                  setFiles((prev) => [...prev, ...mediaFiles]);
+                }
+              },
+            },
+          ]
+        );
+      } else {
+        const mediaFiles = await pickMediaFiles("video");
+        if (mediaFiles.length > 0) {
+          setFiles((prev) => [...prev, ...mediaFiles]);
+        }
+      }
+    } catch (error: any) {
+      Alert.alert("Error", error.message || "Failed to access videos. Please try again.");
+    }
   };
 
   const toggleFileSelection = (uri: string) => {
@@ -97,22 +173,11 @@ export default function FileBrowserScreen() {
     );
   };
 
-  const navigateToDirectory = (dirUri: string) => {
+  const removeFile = (uri: string) => {
     if (Platform.OS !== "web") {
       Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
     }
-    setCurrentPath(dirUri);
-    setFilter("all");
-  };
-
-  const goBack = () => {
-    if (Platform.OS !== "web") {
-      Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
-    }
-    const parentPath = currentPath.split("/").slice(0, -1).join("/");
-    if (parentPath) {
-      setCurrentPath(parentPath);
-    }
+    setFiles((prev) => prev.filter((file) => file.uri !== uri));
   };
 
   const setFilterType = (newFilter: FilterType) => {
@@ -156,7 +221,7 @@ export default function FileBrowserScreen() {
       setShowCompletion(true);
     } catch (error) {
       console.error("Error wiping files:", error);
-      alert("An error occurred while wiping files. Please try again.");
+      Alert.alert("Error", "An error occurred while wiping files. Please try again.");
       setShowProgress(false);
     } finally {
       setIsWiping(false);
@@ -171,42 +236,32 @@ export default function FileBrowserScreen() {
     setShowCompletion(false);
     setWipeResult(null);
     setWipeProgress(null);
-    // Reload files to reflect deleted files
-    loadFiles();
+    // Remove wiped files from list
+    setFiles((prev) => prev.filter((file) => !file.selected));
   };
 
   const renderFileItem = ({ item }: { item: FileItem }) => (
-    <TouchableOpacity
-      onPress={() => {
-        if (item.isDirectory) {
-          navigateToDirectory(item.uri);
-        } else {
-          toggleFileSelection(item.uri);
-        }
-      }}
-      activeOpacity={0.7}
-      className="flex-row items-center px-4 py-3 border-b border-border"
-    >
-      {/* Checkbox or folder icon */}
-      <View className="w-10 h-10 items-center justify-center mr-3">
-        {item.isDirectory ? (
-          <IconSymbol name="folder.fill" size={28} color={colors.primary} />
-        ) : (
-          <View
-            className={`w-6 h-6 rounded border-2 items-center justify-center ${
-              item.selected ? "bg-primary border-primary" : "border-muted"
-            }`}
-          >
-            {item.selected && (
-              <IconSymbol
-                name="checkmark.circle.fill"
-                size={20}
-                color={colors.background}
-              />
-            )}
-          </View>
-        )}
-      </View>
+    <View className="flex-row items-center px-4 py-3 border-b border-border">
+      {/* Checkbox */}
+      <TouchableOpacity
+        onPress={() => toggleFileSelection(item.uri)}
+        activeOpacity={0.7}
+        className="w-10 h-10 items-center justify-center mr-3"
+      >
+        <View
+          className={`w-6 h-6 rounded border-2 items-center justify-center ${
+            item.selected ? "bg-primary border-primary" : "border-muted"
+          }`}
+        >
+          {item.selected && (
+            <IconSymbol
+              name="checkmark.circle.fill"
+              size={20}
+              color={colors.background}
+            />
+          )}
+        </View>
+      </TouchableOpacity>
 
       {/* File info */}
       <View className="flex-1">
@@ -214,39 +269,69 @@ export default function FileBrowserScreen() {
           {item.name}
         </Text>
         <Text className="text-sm text-muted">
-          {item.isDirectory
-            ? "Folder"
-            : `${formatFileSize(item.size)} • ${formatDate(item.modifiedTime)}`}
+          {formatFileSize(item.size)} • {formatDate(item.modifiedTime)}
         </Text>
       </View>
 
-      {/* Chevron for directories */}
-      {item.isDirectory && (
-        <IconSymbol name="chevron.right" size={20} color={colors.muted} />
-      )}
-    </TouchableOpacity>
+      {/* Remove button */}
+      <TouchableOpacity
+        onPress={() => removeFile(item.uri)}
+        activeOpacity={0.6}
+        className="w-10 h-10 items-center justify-center"
+      >
+        <Text className="text-error text-xl">×</Text>
+      </TouchableOpacity>
+    </View>
   );
 
   return (
     <ScreenContainer>
       {/* Header */}
       <View className="px-4 py-3 border-b border-border bg-surface">
-        <View className="flex-row items-center justify-between">
-          <View className="flex-row items-center flex-1">
-            {currentPath !== FileSystem.documentDirectory && (
-              <TouchableOpacity
-                onPress={goBack}
-                activeOpacity={0.6}
-                className="mr-3"
-              >
-                <IconSymbol name="chevron.right" size={24} color={colors.foreground} />
-              </TouchableOpacity>
-            )}
-            <Text className="text-lg font-bold text-foreground" numberOfLines={1}>
-              SwiftWipe
+        <Text className="text-lg font-bold text-foreground">SwiftWipe</Text>
+        <Text className="text-sm text-muted mt-1">
+          Select files to securely delete
+        </Text>
+      </View>
+
+      {/* Action buttons */}
+      <View className="px-4 py-3 bg-background border-b border-border">
+        <ScrollView
+          horizontal
+          showsHorizontalScrollIndicator={false}
+          contentContainerStyle={{ gap: 8 }}
+        >
+          <TouchableOpacity
+            onPress={handlePickDocuments}
+            activeOpacity={0.7}
+            className="px-4 py-2 rounded-full bg-primary flex-row items-center"
+          >
+            <IconSymbol name="doc.fill" size={18} color={colors.background} />
+            <Text className="text-sm font-medium text-background ml-2">
+              Select Files
             </Text>
-          </View>
-        </View>
+          </TouchableOpacity>
+          <TouchableOpacity
+            onPress={handlePickPhotos}
+            activeOpacity={0.7}
+            className="px-4 py-2 rounded-full bg-surface border border-border flex-row items-center"
+          >
+            <IconSymbol name="photo.fill" size={18} color={colors.foreground} />
+            <Text className="text-sm font-medium text-foreground ml-2">
+              Select Photos
+            </Text>
+          </TouchableOpacity>
+          <TouchableOpacity
+            onPress={handlePickVideos}
+            activeOpacity={0.7}
+            className="px-4 py-2 rounded-full bg-surface border border-border flex-row items-center"
+          >
+            <IconSymbol name="video.fill" size={18} color={colors.foreground} />
+            <Text className="text-sm font-medium text-foreground ml-2">
+              Select Videos
+            </Text>
+          </TouchableOpacity>
+        </ScrollView>
       </View>
 
       {/* Filter buttons */}
@@ -280,14 +365,15 @@ export default function FileBrowserScreen() {
 
       {/* File list */}
       <View className="flex-1">
-        {loading ? (
-          <View className="flex-1 items-center justify-center">
-            <Text className="text-muted">Loading files...</Text>
-          </View>
-        ) : filteredFiles.length === 0 ? (
+        {filteredFiles.length === 0 ? (
           <View className="flex-1 items-center justify-center px-6">
-            <Text className="text-muted text-center">
-              {filter === "all" ? "No files found" : `No ${filter} found`}
+            <IconSymbol name="doc.fill" size={64} color={colors.muted} />
+            <Text className="text-lg font-semibold text-foreground mt-4 text-center">
+              No files selected
+            </Text>
+            <Text className="text-sm text-muted mt-2 text-center">
+              Tap "Select Files", "Select Photos", or "Select Videos" above to choose files
+              for secure deletion
             </Text>
           </View>
         ) : (

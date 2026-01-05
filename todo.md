@@ -76,3 +76,12 @@
 - [x] Add haptic feedback to buttons
 - [x] Optimize performance for large files
 - [x] Test on iOS and Android
+
+## File Access Improvements (User Feedback)
+- [x] Add document picker to select files from anywhere on device
+- [x] Request and handle media library permissions
+- [x] Implement photo/video selection from gallery
+- [x] Add file import functionality
+- [x] Update UI with "Select Files" and "Select Photos" buttons
+- [x] Handle permission denials gracefully
+- [x] Test file deletion with real device files
