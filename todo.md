@@ -124,3 +124,16 @@
 - [x] Remove incorrect permission check from pickDocuments function
 - [x] Document picker should open directly without requesting permissions
 - [x] Only media library functions need permission requests
+
+## Document Picker Still Requesting Permissions (User Confirmed)
+- [ ] Investigate why expo-document-picker requests permissions on Android 13+
+- [ ] Check if this is Android scoped storage behavior
+- [ ] Research if we need MANAGE_EXTERNAL_STORAGE permission
+- [ ] Consider alternative file selection approach
+
+## Initial Permission Request Screen
+- [x] Create permission request screen component
+- [x] Request all storage and media permissions on app launch
+- [x] Check permission status on app startup
+- [x] Show permission screen only when permissions are denied
+- [x] Add "Grant Storage Access" button that requests all permissions at once

@@ -28,12 +28,15 @@ import {
 import { pickDocuments, pickMediaFiles, checkMediaPermissions } from "@/lib/file-picker";
 import { wipeFiles } from "@/lib/wipe-methods";
 import { FileItem, FilterType, WipeProgress, WipeResult, WipeMethod } from "@/types/file-system";
+import { PermissionRequestScreen } from "@/components/permission-request-screen";
 
 export default function FileBrowserScreen() {
   const colors = useColors();
   const [files, setFiles] = useState<FileItem[]>([]);
   const [filter, setFilter] = useState<FilterType>("all");
   const [refreshing, setRefreshing] = useState(false);
+  const [hasPermissions, setHasPermissions] = useState(false);
+  const [checkingPermissions, setCheckingPermissions] = useState(true);
   
   // Modal states
   const [showConfirmation, setShowConfirmation] = useState(false);
@@ -54,7 +57,30 @@ export default function FileBrowserScreen() {
 
   useEffect(() => {
     loadSettings();
+    checkPermissions();
   }, []);
+
+  const checkPermissions = async () => {
+    if (Platform.OS === "web") {
+      setHasPermissions(true);
+      setCheckingPermissions(false);
+      return;
+    }
+
+    try {
+      const granted = await checkMediaPermissions();
+      setHasPermissions(granted);
+    } catch (error) {
+      console.error("Error checking permissions:", error);
+      setHasPermissions(false);
+    } finally {
+      setCheckingPermissions(false);
+    }
+  };
+
+  const handlePermissionsGranted = () => {
+    setHasPermissions(true);
+  };
 
   const loadSettings = async () => {
     try {
@@ -330,6 +356,22 @@ export default function FileBrowserScreen() {
       </TouchableOpacity>
     </View>
   );
+
+  // Show permission screen if permissions not granted
+  if (!checkingPermissions && !hasPermissions) {
+    return <PermissionRequestScreen onPermissionsGranted={handlePermissionsGranted} />;
+  }
+
+  // Show loading while checking permissions
+  if (checkingPermissions) {
+    return (
+      <ScreenContainer>
+        <View className="flex-1 items-center justify-center">
+          <Text className="text-muted">Checking permissions...</Text>
+        </View>
+      </ScreenContainer>
+    );
+  }
 
   return (
     <ScreenContainer>
