@@ -85,8 +85,24 @@ export default function FileBrowserScreen() {
       if (pickedFiles.length > 0) {
         setFiles((prev) => [...prev, ...pickedFiles]);
       }
-    } catch (error) {
-      Alert.alert("Error", "Failed to pick documents. Please try again.");
+    } catch (error: any) {
+      Alert.alert(
+        "Error",
+        error.message || "Failed to pick documents. Please try again.",
+        [
+          { text: "OK" },
+          error.message?.includes('permission') && {
+            text: "Open Settings",
+            onPress: () => {
+              // Guide user to open app settings
+              Alert.alert(
+                "Enable Permissions",
+                "Please go to Settings > Apps > SwiftWipe > Permissions and enable Storage access."
+              );
+            },
+          },
+        ].filter(Boolean) as any
+      );
     }
   };
 
@@ -121,7 +137,23 @@ export default function FileBrowserScreen() {
         }
       }
     } catch (error: any) {
-      Alert.alert("Error", error.message || "Failed to access photos. Please try again.");
+      const isPermissionError = error.message?.includes('permission') || error.message?.includes('denied');
+      Alert.alert(
+        isPermissionError ? "Permission Required" : "Error",
+        error.message || "Failed to access photos. Please try again.",
+        [
+          { text: "OK" },
+          isPermissionError && {
+            text: "Open Settings",
+            onPress: () => {
+              Alert.alert(
+                "Enable Permissions",
+                "Please go to Settings > Apps > SwiftWipe > Permissions and enable Photos and videos access."
+              );
+            },
+          },
+        ].filter(Boolean) as any
+      );
     }
   };
 
@@ -156,7 +188,23 @@ export default function FileBrowserScreen() {
         }
       }
     } catch (error: any) {
-      Alert.alert("Error", error.message || "Failed to access videos. Please try again.");
+      const isPermissionError = error.message?.includes('permission') || error.message?.includes('denied');
+      Alert.alert(
+        isPermissionError ? "Permission Required" : "Error",
+        error.message || "Failed to access videos. Please try again.",
+        [
+          { text: "OK" },
+          isPermissionError && {
+            text: "Open Settings",
+            onPress: () => {
+              Alert.alert(
+                "Enable Permissions",
+                "Please go to Settings > Apps > SwiftWipe > Permissions and enable Photos and videos access."
+              );
+            },
+          },
+        ].filter(Boolean) as any
+      );
     }
   };
 

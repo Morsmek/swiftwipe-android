@@ -8,6 +8,15 @@ import { getFileType } from "./file-system";
  */
 export async function pickDocuments(): Promise<FileItem[]> {
   try {
+    // Request media library permissions (needed for file access on Android)
+    const hasPermission = await checkMediaPermissions();
+    if (!hasPermission) {
+      const granted = await requestMediaPermissions();
+      if (!granted) {
+        throw new Error('Storage permission is required to select files. Please enable it in your device settings.');
+      }
+    }
+    
     const result = await DocumentPicker.getDocumentAsync({
       type: "*/*",
       multiple: true,
@@ -39,7 +48,8 @@ export async function pickDocuments(): Promise<FileItem[]> {
  */
 export async function requestMediaPermissions(): Promise<boolean> {
   try {
-    const { status } = await MediaLibrary.requestPermissionsAsync();
+    // Request with write access (true parameter)
+    const { status } = await MediaLibrary.requestPermissionsAsync(true);
     return status === "granted";
   } catch (error) {
     console.error("Error requesting media permissions:", error);

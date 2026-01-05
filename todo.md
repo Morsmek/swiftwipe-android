@@ -111,4 +111,11 @@
 - [x] Verify Android media library permissions in app.config.ts
 - [x] Add platform-specific user guidance for iOS limitations
 - [x] Test that Android permissions are properly configured
-- [ ] Create final checkpoint for publishing
+- [x] Create final checkpoint for publishing
+
+## Runtime Permission Requests (User Reported Bug)
+- [x] Add runtime permission request for document picker
+- [x] Add runtime permission request for media library access
+- [x] Show permission denied error messages
+- [x] Guide users to app settings if permissions are denied
+- [ ] Test permission flow on Android APK
