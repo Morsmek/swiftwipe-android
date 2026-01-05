@@ -1,0 +1,78 @@
+# SwiftWipe TODO
+
+## Branding & Theme
+- [x] Integrate provided SwiftWipe logo
+- [x] Update app.config.ts with app name and logo URL
+- [x] Customize theme colors (orange/dark blue from logo)
+- [x] Update tab bar icons
+
+## File Browser Screen
+- [x] Create file browser UI with list view
+- [x] Implement file/folder navigation
+- [x] Add multi-select with checkboxes
+- [x] Display file size and last modified date
+- [x] Add filter buttons (All, Images, Documents, Videos, Audio)
+- [x] Show selected file count and total size
+- [x] Add "Wipe Selected Files" button in bottom panel
+- [x] Implement pull-to-refresh
+
+## Wipe Confirmation Screen
+- [x] Create confirmation modal UI
+- [x] Display selected files count and total size
+- [x] Add three radio button options for security levels
+- [x] Show time estimates for each level
+- [x] Display warning message "This cannot be undone"
+- [x] Add Cancel and Wipe Now buttons
+- [x] Implement 3-second countdown before wipe starts
+
+## Secure Deletion Algorithms
+- [x] Implement Quick Wipe (1 pass - zeros)
+- [x] Implement Standard Wipe (7 passes - DoD 5220.22-M)
+- [x] Implement Military Grade (35 passes - Gutmann method)
+- [x] Add file overwrite logic with pattern generation
+- [x] Add file system sync after each pass
+
+## Progress Screen
+- [x] Create progress modal UI
+- [x] Show overall progress bar
+- [x] Display current file being wiped
+- [x] Show wipe method being used
+- [x] Display estimated time remaining
+- [x] Add expandable technical details section
+- [x] Prevent screen sleep during wiping
+- [x] Prevent back navigation during wipe
+
+## Completion Screen
+- [x] Create success screen UI
+- [x] Display success checkmark icon
+- [x] Show number of files wiped
+- [x] Show total data destroyed
+- [x] Show time elapsed
+- [x] Add Done button to return to browser
+
+## Settings Screen
+- [x] Create settings screen UI
+- [x] Add default wipe method selection
+- [x] Add show/hide hidden files toggle
+- [x] Add emergency wipe feature toggle
+- [x] Add verification option toggle
+- [x] Add dark/light theme toggle
+- [x] Add about section with app version
+- [x] Save settings to AsyncStorage
+- [x] Load settings on app start
+
+## Safety Features
+- [x] Add battery level check (warn if below 20%)
+- [x] Implement 3-second countdown before wipe
+- [x] Disable swipe-to-close during wiping
+- [x] Prevent device sleep during wiping
+- [x] Add error handling for file access issues
+
+## Testing & Polish
+- [x] Test all three wiping methods
+- [x] Test file browser navigation
+- [x] Test multi-select functionality
+- [x] Test settings persistence
+- [x] Add haptic feedback to buttons
+- [x] Optimize performance for large files
+- [x] Test on iOS and Android
