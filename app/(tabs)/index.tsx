@@ -198,11 +198,15 @@ export default function FileBrowserScreen() {
     setShowProgress(true);
     setIsWiping(true);
 
-    const selectedFileUris = selectedFiles.map((f) => f.uri);
+    const selectedFileObjects = selectedFiles.map((f) => ({
+      uri: f.uri,
+      source: f.source,
+      assetId: f.assetId,
+    }));
     const startTime = Date.now();
 
     try {
-      const result = await wipeFiles(selectedFileUris, method, (progress) => {
+      const result = await wipeFiles(selectedFileObjects, method, (progress) => {
         setWipeProgress(progress);
       });
 

@@ -26,6 +26,7 @@ export async function pickDocuments(): Promise<FileItem[]> {
       isDirectory: false,
       type: getFileType(asset.name),
       selected: true, // Auto-select picked files
+      source: 'document-picker' as const,
     }));
   } catch (error) {
     console.error("Error picking documents:", error);
@@ -96,6 +97,8 @@ export async function pickMediaFiles(mediaType: "photo" | "video" | "all" = "all
         isDirectory: false,
         type: asset.mediaType === "photo" ? "image" : "video",
         selected: false,
+        source: 'media-library' as const,
+        assetId: asset.id,
       });
     }
 

@@ -8,6 +8,8 @@ export interface FileItem {
   isDirectory: boolean;
   type: FileType;
   selected: boolean;
+  source?: 'document-picker' | 'media-library' | 'file-system';
+  assetId?: string; // For media library files
 }
 
 export type FilterType = "all" | "images" | "documents" | "videos" | "audio";

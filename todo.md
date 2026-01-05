@@ -93,3 +93,8 @@
 - [x] Handle different file deletion methods for media library files
 - [x] Add informational note about external file deletion limitations
 - [x] Improve error handling for failed deletions
+
+## Critical Bug - Media Library Deletion
+- [x] Use MediaLibrary.deleteAssetsAsync for photos/videos instead of FileSystem.deleteAsync
+- [x] Track file source (document picker vs media library) in FileItem
+- [x] Route deletion to appropriate API based on file source

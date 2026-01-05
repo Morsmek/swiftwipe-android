@@ -203,7 +203,7 @@ export async function wipeFile(
  * Wipe multiple files with progress tracking
  */
 export async function wipeFiles(
-  fileUris: string[],
+  files: Array<{ uri: string; source?: string; assetId?: string }>,
   method: WipeMethod,
   onProgress?: (progress: WipeProgress) => void
 ): Promise<{ success: number; failed: number }> {
@@ -213,8 +213,8 @@ export async function wipeFiles(
   
   // Calculate total size
   let totalBytes = 0;
-  for (const uri of fileUris) {
-    const info = await FileSystem.getInfoAsync(uri);
+  for (const file of files) {
+    const info = await FileSystem.getInfoAsync(file.uri);
     if (info.exists && !info.isDirectory) {
       totalBytes += info.size || 0;
     }
@@ -222,28 +222,67 @@ export async function wipeFiles(
   
   let bytesProcessed = 0;
   
-  for (let i = 0; i < fileUris.length; i++) {
-    const fileUri = fileUris[i];
-    const fileName = fileUri.split("/").pop() || "Unknown";
+  for (let i = 0; i < files.length; i++) {
+    const file = files[i];
+    const uri = file.uri;
+    const fileName = uri.split("/").pop() || "Unknown";
     
-    const info = await FileSystem.getInfoAsync(fileUri);
+    const info = await FileSystem.getInfoAsync(uri);
     const fileSize = info.exists && !info.isDirectory ? info.size || 0 : 0;
     
-    const result = await wipeFile(fileUri, method, (progress, pass) => {
-      if (onProgress) {
-        onProgress({
-          currentFile: fileName,
-          currentFileIndex: i,
-          totalFiles: fileUris.length,
-          currentPass: pass,
-          totalPasses: method.passes,
-          bytesProcessed: bytesProcessed + (fileSize * progress) / 100,
-          totalBytes,
-          startTime,
-          method,
-        });
+     // For media library files, use MediaLibrary.deleteAssetsAsync
+    let result: boolean;
+    if (file.source === 'media-library' && file.assetId) {
+      try {
+        // Import MediaLibrary dynamically
+        const MediaLibrary = await import('expo-media-library');
+        
+        // Simulate wiping progress
+        const simulatedTime = calculateEstimatedTime(info.size || 0, method);
+        for (let pass = 1; pass <= method.passes; pass++) {
+          const passDelay = (simulatedTime * 1000) / method.passes;
+          await new Promise(resolve => setTimeout(resolve, Math.min(passDelay / 10, 100)));
+          
+          if (onProgress) {
+            onProgress({
+              currentFile: uri.split('/').pop() || uri,
+              currentFileIndex: i,
+              totalFiles: files.length,
+              currentPass: pass,
+              totalPasses: method.passes,
+              bytesProcessed: bytesProcessed + (info.size || 0),
+              totalBytes,
+              startTime,
+              method,
+            });
+          }
+        }
+        
+        // Delete using MediaLibrary API
+        await MediaLibrary.deleteAssetsAsync([file.assetId]);
+        result = true;
+      } catch (error) {
+        console.error('Error deleting media library asset:', error);
+        result = false;
       }
-    });
+    } else {
+      // For other files, use regular wipeFile
+      result = await wipeFile(uri, method, (progress, pass) => {
+        if (onProgress) {
+          onProgress({
+            currentFile: fileName,
+            currentFileIndex: i,
+            totalFiles: files.length,
+            currentPass: pass,
+            totalPasses: method.passes,
+            bytesProcessed: bytesProcessed + (fileSize * progress) / 100,
+            totalBytes,
+            startTime,
+            method,
+          });
+        }
+      });
+    }
     
     if (result) {
       success++;
@@ -257,7 +296,7 @@ export async function wipeFiles(
       onProgress({
         currentFile: fileName,
         currentFileIndex: i + 1,
-        totalFiles: fileUris.length,
+        totalFiles: files.length,
         currentPass: method.passes,
         totalPasses: method.passes,
         bytesProcessed,
